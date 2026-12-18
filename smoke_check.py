@@ -1,7 +1,7 @@
 from pathlib import Path
 import tempfile
 import json
-from config_loader import ConfigError, load_config
+from config_loader import ConfigError, InvalidConfigError, load_config
 
 def main() -> None:
     with tempfile.TemporaryDirectory() as tmp:
@@ -24,6 +24,22 @@ def main() -> None:
             load_config(bad_path)
         except ConfigError as exc:
             print("Caught expected error:", type(exc).__name__, "-", exc)
+
+        bool_path = Path(tmp) / "bool_port.json"
+        bool_path.write_text(
+            json.dumps({
+                "service_name": "ingest-api",
+                "port": True,
+                "timeout_seconds": 2.5,
+                "log_level": "info",
+            }),
+            encoding="utf-8"
+        )
+        try:
+            load_config(bool_path)
+            raise AssertionError("Expected InvalidConfigError for boolean port")
+        except InvalidConfigError as exc:
+            print("Caught expected bool error:", exc)
 
 
 if __name__ == "__main__":

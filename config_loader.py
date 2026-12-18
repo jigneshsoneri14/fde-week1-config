@@ -34,6 +34,15 @@ def load_config(path: Path) -> ServiceConfig:
     if not isinstance(raw, dict):
         raise InvalidConfigError("Top-level config must be a JSON object")
 
+    for required in ("service_name", "port", "timeout_seconds", "log_level"):
+        if required not in raw:
+            raise InvalidConfigError(f"Missing required key: {required}")
+
+    raw_port = raw["port"]
+    raw_timeout = raw["timeout_seconds"]
+    if isinstance(raw_port, bool) or isinstance(raw_timeout, bool):
+        raise InvalidConfigError("port and timeout_seconds cannot be booleans")
+
     try:
         name = str(raw["service_name"]).strip()
         port = int(raw["port"])
